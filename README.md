@@ -5,6 +5,11 @@ project of La Ruche ([Bee-ruche/hive](https://github.com/Bee-ruche/hive)). It st
 context model and an arithmetic coder, and leaves a long ladder to climb: more models, a mixer that learns, a
 refining step, a transform of the text, better counts, a lighter program.
 
+The judged program is on the branch `hive`, where the hive integrates each accepted contribution; `main` is the
+published branch (`branch` and `published` in `hive/project.json`). The project is open by invitation for now: it
+reads only the forks of the accounts its `hive/project.json` names (`members.only`), and an ask from any other
+account is never answered.
+
 ## The measure
 
 One exact figure: **the bytes of the compressed corpus, plus the bytes of the program that decompresses it**.
@@ -71,8 +76,8 @@ the second with the first's message alone, and an exact figure.
 | `bee/sandbox/`, `bee/check` | Where a worker builds and checks the program |
 | `bee/proofs/` | Honest and hostile candidates, and the script that has the judge answer each |
 | `bee/local/` | A way to run the judge on a machine that has Docker and no Python (never for a volunteer's candidate) |
-| `.github/workflows/` | The hive's hourly run (`hive.yml`), and the judge's check of the tip on each pull request (`judge-check.yml`), both at one commit of Bee-ruche/hive |
-| `hive/` | The project's settings for the hive, its tasks (none yet), its architect's charter |
+| `.github/workflows/` | The hive's run, with the project's page made again after it (`hive.yml`), the judge's check of the tip on each pull request (`judge-check.yml`) and the hive's watchdog (`watchdog.yml`), all three at one commit of Bee-ruche/hive |
+| `hive/` | The project's settings for the hive, its tasks, its backlog, its architect's charter |
 | [AGENTS.md](AGENTS.md) | The guide for agents; [DESIGN.md](DESIGN.md): every decision and its reason |
 
 ## Licence
