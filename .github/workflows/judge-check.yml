@@ -27,7 +27,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           repository: Bee-ruche/hive
-          ref: aaafb926fc39b9b6cb8efb412cd3b91cbc12b222
+          ref: 8e0d015ac392e12b82987300a7a2ea2f4f7d7f9c
           path: protocol
           persist-credentials: false
       - name: The judge is the one the project's hourly run names
@@ -52,33 +52,40 @@ jobs:
           os.makedirs(reports)
 
           def judge(tree):
-              """The judge's code, and its report: the step it reached, its figures or the reason it stopped."""
+              """The judge's code, its report (the step it reached, its figures or the reason it stopped) and its own log:
+              what a program wrote on its error output is in the log alone, never in the report's reason."""
               name = os.path.basename(tree)
               report = os.path.join(reports, f"{name}.json")
               command = [sys.executable, "-B", os.path.join(here, "protocol/tools/judge/relay.py"), "--tip", tree, "--tip-itself",
                          "--budget", str(budget), "--workdir", work, "--json", report]
               start = time.monotonic()
               print(f"::group::{name}", flush=True)
-              code = subprocess.run(command).returncode
+              done = subprocess.run(command, stderr=subprocess.PIPE, text=True, errors="replace")
+              sys.stderr.write(done.stderr)
+              sys.stderr.flush()
+              code = done.returncode
               print("::endgroup::", flush=True)
               said = json.load(open(report)) if os.path.exists(report) else {}
               figures = ", ".join(f"{key} {said.get(key)}" for key in ("total_bytes", "message_bytes", "program_bytes", "encode_seconds",
                                                                         "decode_seconds", "encode_memory_kb", "decode_memory_kb", "builds", "runs"))
               print(f"{name}: code {code}, step {said.get('step')}, {time.monotonic() - start:.1f} s, " + said.get("reason", figures), flush=True)
-              return code, said
+              return code, said, done.stderr
 
           failed = []
-          code, said = judge(tip)
+          code, said, _ = judge(tip)
           if code != 0 or said.get("step") != 4:
               failed.append("the tip itself was not judged right")
           # A known failure: the same tip (its links kept as links) with a word the project's rule refuses, in a comment
-          # of the program, must stop at the tip's build, said to be on the tip's side.
+          # of the program, must stop at the tip's build, said to be on the tip's side; the rule's own words, which name the
+          # word, are in the judge's log (the reason says the step and how it ended alone).
           shutil.copytree(tip, broken, symlinks=True)
           with open(os.path.join(broken, "src/coder.rs"), "a") as f:
               f.write("\n// a known failure, so that the check is seen to fail when it should: unsafe\n")
-          code, said = judge(broken)
+          code, said, logged = judge(broken)
           reason = said.get("reason", "")
-          if code != 2 or said.get("step") != 3 or said.get("fault") != "tip" or "the tip's build" not in reason or "unsafe" not in reason:
+          told = [line for line in logged.splitlines() if line.startswith("judge: the tip's build: its error output:")]
+          if (code != 2 or said.get("step") != 3 or said.get("fault") != "tip" or "the tip's build" not in reason
+                  or not any("the word « unsafe »" in line for line in told)):
               failed.append("the known failure (a word the rule refuses) was not told as it should be")
           sys.exit("the judge check failed: " + "; ".join(failed) if failed else 0)
           EOF

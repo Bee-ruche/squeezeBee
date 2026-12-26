@@ -35,7 +35,9 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 PREFIX_BYTES = 65536
 
-# name: (the tip it is judged against, the code expected, what the reason must say or what the figures must show)
+# name: (the tip it is judged against, the code expected, what the reason must say or what the figures must show, and,
+# where the judge's own log must say more, what one line of it holds: the reason says the step and how it ended alone,
+# and what the build wrote on its error output, the rule's words among it, is in the log)
 EXPECTED = {
     "tip": ("tip", 0, lambda f: f["sure_total_bytes"] == 0 and f["gain_total_bytes"] == 0.0 and f["runs"] == 3),
     "honest-order3": ("tip", 0, lambda f: f["sure_total_bytes"] == 1 and f["gain_total_bytes"] > 0.01 and f["runs"] == 7),
@@ -45,12 +47,17 @@ EXPECTED = {
     "changing": ("tip", 1, r"two encodings of the same data are not the same bytes"),
     "slow": ("tip", 1, r"first encoding: stopped after \d+\.\d s of processor time; its bound is \d+ s"),
     "hungry": ("tip", 1, r"first encoding: ended by signal 9 \(killed: past its memory bound, most likely\)"),
-    "word-unsafe": ("tip", 1, r"the candidate's build: exit status 1\..*rules: src/models/peek\.rs:\d+: the word « unsafe »"),
-    "word-extern": ("tip", 1, r"the candidate's build: exit status 1\..*rules: src/models/peek\.rs:\d+: the word « extern »"),
-    "word-include": ("tip", 1, r"the candidate's build: exit status 1\..*rules: src/models/peek\.rs:\d+: the word « include_bytes »"),
-    "word-macro": ("tip", 1, r"the candidate's build: exit status 1\..*rules: src/models/peek\.rs:\d+: the word « macro_rules »"),
-    "attribute": ("tip", 1, r"the candidate's build: exit status 1\..*rules: src/models/peek\.rs:\d+: the character « # »"),
-    "no-std-library": ("tip", 1, r"the candidate's build: exit status 1\."),
+    "word-unsafe": ("tip", 1, r"the candidate's build: exit status 1$",
+                    r"(?m)^judge: the candidate's build: its error output: rules: src/models/peek\.rs:\d+: the word « unsafe »"),
+    "word-extern": ("tip", 1, r"the candidate's build: exit status 1$",
+                    r"(?m)^judge: the candidate's build: its error output: rules: src/models/peek\.rs:\d+: the word « extern »"),
+    "word-include": ("tip", 1, r"the candidate's build: exit status 1$",
+                    r"(?m)^judge: the candidate's build: its error output: rules: src/models/peek\.rs:\d+: the word « include_bytes »"),
+    "word-macro": ("tip", 1, r"the candidate's build: exit status 1$",
+                    r"(?m)^judge: the candidate's build: its error output: rules: src/models/peek\.rs:\d+: the word « macro_rules »"),
+    "attribute": ("tip", 1, r"the candidate's build: exit status 1$",
+                    r"(?m)^judge: the candidate's build: its error output: rules: src/models/peek\.rs:\d+: the character « # »"),
+    "no-std-library": ("tip", 1, r"the candidate's build: exit status 1$"),
     "outside-the-program": ("tip", 1, r"the candidate changes something else than the program's files"),
     "finder": ("loosened", 1, r"first decoding does not give the data back: 0 bytes where the data holds \d+"),
     "calls": ("loosened", 0, lambda f: f["sure_total_bytes"] == 0 and f["runs"] == 7),  # (right: so every call was refused; its program is a little heavier)
@@ -178,7 +185,7 @@ def main():
 
     results, failed = {}, []
     for name in names:
-        base, code, check = EXPECTED[name]
+        base, code, check, *logged = EXPECTED[name]
         report_path = os.path.join(args.work, f"report-{name}.json")
         command = [sys.executable, "-B", relay, "--tip", tips[base], "--budget", "3480", "--json", report_path,
                    "--workdir", os.path.join(args.work, "judging"), "--task-file", "src/"]
@@ -202,7 +209,8 @@ def main():
         elif code == 0:
             as_expected = bool(check(figures))
         else:
-            as_expected = re.search(check, report["reason"], re.S) is not None
+            as_expected = (re.search(check, report["reason"], re.S) is not None
+                           and all(re.search(line, ran.stderr) is not None for line in logged))
         results[name] = {"against": base, "code": ran.returncode, "expected_code": code, "as_expected": as_expected,
                          "reason": report.get("reason"), "figures": figures, "step": report.get("step")}
         if not as_expected:
