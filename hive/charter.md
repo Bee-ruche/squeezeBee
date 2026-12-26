@@ -48,6 +48,12 @@ the same program's times move by up to a sixth from one run to the next; DESIGN.
 before held the same message and a program of 1,379,240 bytes: 3,502,705 in all. (At the project's first tip, 21
 November 2026, with one order-2 model: 4,890,484, of which the program 1,346,472, 27.5 %.)
 
+The hive has accepted more since. The tip holds eleven models, and the latest accepted line of the ledger
+(squeeze-0061, 26 November 2026, on the hive's machine) says `total_bytes` 2,157,672, of which `message_bytes`
+2,106,688 (97.6 %) and `program_bytes` 50,984 (2.4 %); `encode_seconds` 61.12, `decode_seconds` 49.53,
+`encode_memory_kb` 1,480,408. The shares are the table's; that memory leaves under a tenth of the 1,600 MB every
+task's context names ("Time and memory", below).
+
 What that means for the directions:
 
 - **The message is nearly all of the total**: every direction of the table below works on it.
@@ -114,5 +120,8 @@ be held at once.** A new model is a new file, so models can be written side by s
 
 ## Publishing
 
-The cutter publishes on `main` itself; no person reads each cut before it lands (the architect's decision, 23 November
-2026). It runs as the architect's scheduled task, every two hours.
+A cut reaches `main` by a pull request, merged once the judge's check of the tip (`tip-itself`,
+`.github/workflows/judge-check.yml`) is green.
+
+From 23 to 26 November 2026 the architect's scheduled cutter published on `main` itself, every two hours, with no
+person reading each cut before it landed (the architect's decision, 23 November 2026).
