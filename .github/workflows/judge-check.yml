@@ -85,7 +85,7 @@ jobs:
           reason = said.get("reason", "")
           told = [line for line in logged.splitlines() if line.startswith("judge: the tip's build: its error output:")]
           if (code != 2 or said.get("step") != 3 or said.get("fault") != "tip" or "the tip's build" not in reason
-                  or not any("unsafe" in line for line in told)):
+                  or not any("the word « unsafe »" in line for line in told)):
               failed.append("the known failure (a word the rule refuses) was not told as it should be")
           sys.exit("the judge check failed: " + "; ".join(failed) if failed else 0)
           EOF
