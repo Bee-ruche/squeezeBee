@@ -8,7 +8,8 @@ processors and 2 GB).*
 
 ## In one page
 
-- **What it is.** A compressor written from scratch in Rust (`src/`, 8 files, 390 lines): one order-2 context model,
+- **What it is.** A compressor written from scratch in Rust (`src/`). As first built (8 files, 390 lines; since 26
+  November 2026, 18 files, 1,900 lines and eleven models: `hive/charter.md` has the figures): one order-2 context model,
   a binary arithmetic coder, and the empty places where the ladder goes (a mixer that averages, a refining step and
   a transform that do nothing). A model is a file of `src/models/`; the build finds it without a list.
 - **What is measured.** `total_bytes` = the message's bytes + the bytes of the built program (`run`, one
