@@ -8,9 +8,9 @@ refining step, a transform of the text, better counts, a lighter program.
 | | Total: compressed corpus + program |
 | --- | --- |
 | The first version, 21 November 2026 | 4,890,484 bytes |
-| Now, eleven models (accepted on 26 November 2026) | **2,157,672 bytes** |
+| Now, twelve models (accepted on 1 January 2027) | **2,124,310 bytes** |
 
-It is made for its corpus, not for daily use: it takes about 1.4 GB of memory whatever it is given, data already
+It is made for its corpus, not for daily use: it takes about 1.55 GB of memory whatever it is given, data already
 compressed comes out slightly larger, and a compressed file holds no checksum, so a damaged one gives wrong bytes.
 
 The judged program is on the branch `hive`, where the hive integrates each accepted contribution; `main` is the
