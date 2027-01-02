@@ -8,7 +8,7 @@ refining step, a transform of the text, better counts, a lighter program.
 | | Total: compressed corpus + program |
 | --- | --- |
 | The first version, 21 November 2026 | 4,890,484 bytes |
-| Now, twelve models (accepted on 1 January 2027) | **2,124,310 bytes** |
+| Now, thirteen models (accepted on 1 January 2027) | **2,114,379 bytes** |
 
 It is made for its corpus, not for daily use: it takes about 1.55 GB of memory whatever it is given, data already
 compressed comes out slightly larger, and a compressed file holds no checksum, so a damaged one gives wrong bytes.
